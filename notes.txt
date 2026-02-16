@@ -1,0 +1,12 @@
+Advantages of Websocket:-
+- Real time data transfer -which better than traditional http request
+- bidirectional -servers can now push data to clients
+- efficient -It doesn't require header to being transferred within each message which result less data being transfer
+- persistent connection -once establish connection will remain until and unless one(server,client) decide to end connection
+
+Use Cases:-
+- Chat Applications
+- Real time gaming
+- Collaborative Editing
+- Live updates
+- IOT
