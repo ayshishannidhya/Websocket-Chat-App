@@ -1,46 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0, minimum-scale=1.0" name="viewport">
-    <title>Spring Boot WebSocket Chat Application</title>
+    <title>ChatFlow — Real-time WebSocket Chat</title>
+    <meta name="description" content="A beautiful real-time chat application built with Spring Boot WebSocket by Ayshi Shannidhya Panda.">
+
+    <!-- Creative Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+
     <link href="/css/main.css" rel="stylesheet"/>
 </head>
 <body>
+
 <noscript>
     <h2>Sorry! Your browser doesn't support Javascript</h2>
 </noscript>
 
+<!-- ===== Animated Background Orbs ===== -->
+<div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- ===== Username / Login Page ===== -->
 <div id="username-page">
     <div class="username-page-container">
-        <h1 class="title">Type your username to enter the Chatroom</h1>
+        <div class="brand-logo">
+            <svg viewBox="0 0 48 48" width="56" height="56" fill="none">
+                <rect width="48" height="48" rx="14" fill="url(#logo-grad)"/>
+                <path d="M14 18c0-3.3 2.7-6 6-6h8c3.3 0 6 2.7 6 6v4c0 3.3-2.7 6-6 6h-2l-4 4v-4h-2c-3.3 0-6-2.7-6-6v-4z" fill="#fff" opacity="0.9"/>
+                <circle cx="21" cy="20" r="2" fill="url(#logo-grad)"/>
+                <circle cx="27" cy="20" r="2" fill="url(#logo-grad)"/>
+                <defs>
+                    <linearGradient id="logo-grad" x1="0" y1="0" x2="48" y2="48">
+                        <stop stop-color="#6C63FF"/>
+                        <stop offset="1" stop-color="#F857A6"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <h1 class="title">Welcome to <span class="brand-text">ChatFlow</span></h1>
+        <p class="subtitle">Enter your name to join the conversation</p>
         <form id="usernameForm" name="usernameForm">
             <div class="form-group">
-                <input autocomplete="off" class="form-control" id="name" placeholder="Username" type="text"/>
+                <div class="input-wrapper">
+                    <i class="ph ph-user icon-input"></i>
+                    <input autocomplete="off" class="form-control" id="name" placeholder="Your display name" type="text"/>
+                </div>
             </div>
             <div class="form-group">
-                <button class="accent username-submit" type="submit">Start Chatting</button>
+                <button class="btn-primary username-submit" type="submit">
+                    <span>Join Chat</span>
+                    <i class="ph ph-arrow-right btn-icon"></i>
+                </button>
             </div>
         </form>
+        <p class="footer-text">Built by <strong>Ayshi Shannidhya Panda</strong></p>
     </div>
 </div>
 
+<!-- ===== Chat Page ===== -->
 <div class="hidden" id="chat-page">
     <div class="chat-container">
         <div class="chat-header">
-            <h2>Spring WebSocket Chat Demo - By Ayshi Shannidhya Panda</h2>
+            <div class="header-left">
+                <div class="header-icon">
+                    <i class="ph ph-chats-circle"></i>
+                </div>
+                <div class="header-info">
+                    <h2>ChatFlow</h2>
+                    <span class="online-badge" id="onlineBadge">
+                        <span class="pulse-dot"></span>
+                        Live
+                    </span>
+                </div>
+            </div>
         </div>
-        <div class="connecting">
-            Connecting...
+        <div class="connecting" id="connectingIndicator">
+            <div class="connecting-spinner"></div>
+            <span>Connecting</span>
         </div>
-        <ul id="messageArea">
-
-        </ul>
+        <ul id="messageArea"></ul>
         <form id="messageForm" name="messageForm">
             <div class="form-group">
-                <div class="input-group clearfix">
-                    <input autocomplete="off" class="form-control" id="message" placeholder="Type a message..."
-                           type="text"/>
-                    <button class="primary" type="submit">Send</button>
+                <div class="input-group">
+                    <input autocomplete="off" class="form-control" id="message" placeholder="Type your message…" type="text"/>
+                    <button class="btn-send" type="submit" aria-label="Send message">
+                        <i class="ph ph-paper-plane-tilt"></i>
+                    </button>
                 </div>
             </div>
         </form>

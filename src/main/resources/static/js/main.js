@@ -6,14 +6,21 @@ var usernameForm = document.querySelector('#usernameForm');
 var messageForm = document.querySelector('#messageForm');
 var messageInput = document.querySelector('#message');
 var messageArea = document.querySelector('#messageArea');
-var connectingElement = document.querySelector('.connecting');
+var connectingElement = document.querySelector('#connectingIndicator');
 
 var stompClient = null;
 var username = null;
 
-var colors = [
-    '#2196F3', '#32c787', '#00BCD4', '#ff5652',
-    '#ffc107', '#ff85af', '#FF9800', '#39bbb0'
+// Refined avatar gradient palette
+var avatarColors = [
+    ['#6C63FF', '#8B5CF6'],
+    ['#F857A6', '#FF5858'],
+    ['#4ecdc4', '#44B09E'],
+    ['#FF9A8B', '#FF6A88'],
+    ['#a18cd1', '#fbc2eb'],
+    ['#667eea', '#764ba2'],
+    ['#f093fb', '#f5576c'],
+    ['#43e97b', '#38f9d7']
 ];
 
 function connect(event) {
@@ -33,22 +40,20 @@ function connect(event) {
 
 
 function onConnected() {
-    // Subscribe to the Public Topic
     stompClient.subscribe('/topic/public', onMessageReceived);
 
-    // Tell your username to the server
     stompClient.send("/app/chat.addUser",
         {},
         JSON.stringify({sender: username, type: 'JOIN'})
-    )
+    );
 
     connectingElement.classList.add('hidden');
 }
 
 
 function onError(error) {
-    connectingElement.textContent = 'Could not connect to WebSocket server. Please refresh this page to try again!';
-    connectingElement.style.color = 'red';
+    connectingElement.innerHTML = '<span style="color:#FF5858;">⚠ Connection failed. Please refresh to retry.</span>';
+    connectingElement.classList.remove('hidden');
 }
 
 
@@ -74,24 +79,40 @@ function onMessageReceived(payload) {
 
     if (message.type === 'JOIN') {
         messageElement.classList.add('event-message');
-        message.content = message.sender + ' joined!';
+        message.content = message.sender + ' joined the chat ✨';
     } else if (message.type === 'LEAVE') {
         messageElement.classList.add('event-message');
-        message.content = message.sender + ' left!';
+        message.content = message.sender + ' left the chat 👋';
     } else {
         messageElement.classList.add('chat-message');
 
         var avatarElement = document.createElement('i');
         var avatarText = document.createTextNode(message.sender[0]);
         avatarElement.appendChild(avatarText);
-        avatarElement.style['background-color'] = getAvatarColor(message.sender);
+
+        var colors = getAvatarColor(message.sender);
+        avatarElement.style.background = 'linear-gradient(135deg, ' + colors[0] + ', ' + colors[1] + ')';
 
         messageElement.appendChild(avatarElement);
+
+        // Wrap username + text in a body container
+        var msgBody = document.createElement('div');
+        msgBody.className = 'msg-body';
 
         var usernameElement = document.createElement('span');
         var usernameText = document.createTextNode(message.sender);
         usernameElement.appendChild(usernameText);
-        messageElement.appendChild(usernameElement);
+        msgBody.appendChild(usernameElement);
+
+        var textElement = document.createElement('p');
+        var messageText = document.createTextNode(message.content);
+        textElement.appendChild(messageText);
+        msgBody.appendChild(textElement);
+
+        messageElement.appendChild(msgBody);
+        messageArea.appendChild(messageElement);
+        messageArea.scrollTop = messageArea.scrollHeight;
+        return;
     }
 
     var textElement = document.createElement('p');
@@ -110,9 +131,9 @@ function getAvatarColor(messageSender) {
     for (var i = 0; i < messageSender.length; i++) {
         hash = 31 * hash + messageSender.charCodeAt(i);
     }
-    var index = Math.abs(hash % colors.length);
-    return colors[index];
+    var index = Math.abs(hash % avatarColors.length);
+    return avatarColors[index];
 }
 
-usernameForm.addEventListener('submit', connect, true)
-messageForm.addEventListener('submit', sendMessage, true)
+usernameForm.addEventListener('submit', connect, true);
+messageForm.addEventListener('submit', sendMessage, true);
